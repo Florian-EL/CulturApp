@@ -165,18 +165,38 @@ class GalleryWidget(QWidget):
         self._pending_items = None
         self._refresh_requested = False
 
-    def find_image(self, title: str, media_type: str | None = None):
+    @staticmethod
+    def get_image_suffix(data) -> str:
+        for field in ("auteur", "studio"):
+            value = getattr(data, field, None)
+            if value is not None and str(value).strip():
+                return str(value).strip()
+        return ""
+
+    def image_base(self, title: str, media_type: str | None = None, data=None) -> str:
+        suffix = self.get_image_suffix(data) if data is not None else ""
+        base = image_filename(title, media_type or self.table_name)
+        return f"{base}_{suffix}" if suffix else base
+
+    def find_image(self, title: str, media_type: str | None = None, data=None):
         resolved_type = media_type or self.table_name
-        target_base = image_filename(title, resolved_type)
-        for ext in (".jpg", ".jpeg", ".png", ".webp"):
-            candidate = self.data_folder / (target_base + ext)
-            if candidate.exists():
-                return str(candidate)
+        target_bases = [self.image_base(title, resolved_type, data)]
+        legacy_base = image_filename(title, resolved_type)
+        if legacy_base not in target_bases:
+            target_bases.append(legacy_base)
+
+        for target_base in target_bases:
+            for ext in (".jpg", ".jpeg", ".png", ".webp"):
+                candidate = self.data_folder / (target_base + ext)
+                if candidate.exists():
+                    return str(candidate)
         return None
 
-    def download_image_for(self, title: str, url: str, media_type: str | None = None):
+    def download_image_for(
+        self, title: str, url: str, media_type: str | None = None, data=None
+    ):
         try:
-            base = image_filename(title, media_type or self.table_name)
+            base = self.image_base(title, media_type, data)
             _, ext = os.path.splitext(url)
             if ext.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
                 ext = ".jpg"
@@ -195,7 +215,9 @@ class GalleryWidget(QWidget):
             print(e)
             return None
 
-    def download_image_from_clipboard(self, title: str, image=None, media_type: str | None = None):
+    def download_image_from_clipboard(
+        self, title: str, image=None, media_type: str | None = None, data=None
+    ):
         if image is None:
             clipboard = QApplication.clipboard()
             image = clipboard.image()
@@ -204,7 +226,7 @@ class GalleryWidget(QWidget):
             return None
 
         try:
-            base = image_filename(title, media_type or self.table_name)
+            base = self.image_base(title, media_type, data)
             self.data_folder.mkdir(parents=True, exist_ok=True)
             target = self.data_folder / f"{base}.jpg"
             if image.save(str(target), "jpg"):
@@ -246,6 +268,7 @@ class GalleryWidget(QWidget):
             result = self.download_image_from_clipboard(
                 getattr(data, "titre", ""),
                 media_type=self.table_name,
+                data=data,
             )
             if result:
                 self.refresh()
@@ -265,6 +288,7 @@ class GalleryWidget(QWidget):
                 getattr(data, "titre", ""),
                 url,
                 media_type=self.table_name,
+                data=data,
             )
 
             if result:
@@ -399,7 +423,7 @@ class GalleryWidget(QWidget):
             self.IMAGE_HEIGHT
         )
 
-        image_path = self.find_image(title, self.table_name)
+        image_path = self.find_image(title, self.table_name, data)
 
         if image_path:
 
@@ -568,7 +592,7 @@ class GalleryWidget(QWidget):
         content_layout.setSpacing(16)
 
         title = getattr(data, "titre", "")
-        image_path = self.find_image(title, self.table_name)
+        image_path = self.find_image(title, self.table_name, data)
 
         header = QFrame()
         header.setObjectName("detailHeader")
