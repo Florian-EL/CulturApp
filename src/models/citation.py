@@ -8,3 +8,4 @@ class Citation:
     oeuvre: str = ""
     personnage: str = ""
     artiste: str = ""
+    type_oeuvre: str = ""

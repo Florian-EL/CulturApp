@@ -114,17 +114,18 @@
       "Citation",
       "Oeuvre",
       "Personnage",
-      "Artiste"
+      "Artiste",
+      "Type_oeuvre"
     ]
   },
   "initial_sort": {
     "film": [
       {
-        "field": "updated",
+        "field": "etat",
         "order": "asc"
       },
       {
-        "field": "etat",
+        "field": "updated",
         "order": "asc"
       },
       {
@@ -278,6 +279,8 @@
     "Type",
     "Genre",
     "VO",
-    "Updated"
+    "Updated",
+    "Auteur",
+    "Studio"
   ]
 }
