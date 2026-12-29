@@ -269,7 +269,7 @@
     "P_BD", "MANHUA", "P_ROMAN-G", "P_MANHUA"],
     "Genre": ["BL", "Comedy", "Animation", "Romance", "SF", "Sport", "Horreur", "Guerre",
     "Historique", "Fantastique", "Voyage", "Réalisme", "Musique", "Slice of Life",
-    "Espionnage", "Art", "Action", "Policier", "Art martiaux", "Post apocalyptique"],
+    "Espionnage", "Art", "Action", "Policier", "Art martiaux", "Post apocalyptique", "Originals", "Canvas", "Daily Pass"],
     "VO": ["FRA", "ENG", "JAP", "CHI", "KOR", "NVG", "THAI", "IND"],
     "Cinema": ["OUI", "NON"],
     "Updated": ["EN COURS", "SORTI", "PAS SORTI"]
