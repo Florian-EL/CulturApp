@@ -5,7 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List
 
-from PySide6.QtCore import QRect, Qt
+from PySide6.QtCore import QTimer, QRect, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
@@ -183,6 +183,26 @@ class MultiLineHeader(QHeaderView):
 
         size.setHeight(rect.height() + 12)
         return size
+
+
+class SummaryTableWidget(QTableWidget):
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.rowCount():
+            QTimer.singleShot(0, self._fit_height_to_contents)
+
+    def _fit_height_to_contents(self):
+        self.resizeRowsToContents()
+        height = (
+            self.horizontalHeader().height()
+            + sum(
+                self.verticalHeader().sectionSize(row)
+                for row in range(self.rowCount())
+            )
+            + 2 * self.frameWidth()
+        )
+        self.setFixedHeight(height)
+
 
 class ProgressCard(QFrame):
     def __init__(self, title: str, percent_e: float, percent_o: float):
@@ -384,6 +404,8 @@ class HomeWidget(QWidget):
             if str(citation.citation or "").strip()
         ]
         panel = QFrame()
+        # panel.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # panel.setMinimumHeight(140)
         panel.setStyleSheet("""
             QFrame {
                 background-color: #2d2d30;
@@ -397,14 +419,13 @@ class HomeWidget(QWidget):
             }
         """)
         layout = QHBoxLayout(panel)
-        layout.setContentsMargins(20, 16, 20, 16)
-        layout.setSpacing(24)
+        layout.setContentsMargins(10, 8, 10, 8)
+        layout.setSpacing(6)
 
         if not citations:
             empty_label = QLabel("Aucune citation disponible")
             empty_label.setAlignment(Qt.AlignCenter)
             layout.addWidget(empty_label, 1)
-            panel.setMinimumHeight(140)
             return panel
 
         citation = random.choice(citations)
@@ -422,7 +443,7 @@ class HomeWidget(QWidget):
             pixmap = QPixmap(str(image_path))
             if not pixmap.isNull():
                 image_label.setPixmap(
-                    pixmap.scaled(180, 240, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                    pixmap.scaled(180, 100, Qt.KeepAspectRatio, Qt.SmoothTransformation)
                 )
                 layout.addWidget(image_label, 0, Qt.AlignVCenter)
 
@@ -471,7 +492,7 @@ class HomeWidget(QWidget):
         content_layout.setSpacing(8)
         content_layout.setContentsMargins(8, 8, 8, 8)
 
-        summary_table = QTableWidget()
+        summary_table = SummaryTableWidget()
         headers = [
             "Type",
             "Épisodes\nvus",
@@ -505,7 +526,7 @@ class HomeWidget(QWidget):
         summary_table.setSelectionMode(QTableWidget.NoSelection)
         summary_table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         summary_table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        summary_table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
+        summary_table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         summary_table.horizontalHeader().setStretchLastSection(True)
         summary_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         summary_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
@@ -552,10 +573,12 @@ class HomeWidget(QWidget):
                 item = QTableWidgetItem(str(value))
                 item.setTextAlignment(Qt.AlignCenter)
                 summary_table.setItem(row_idx, col_idx, item)
-        summary_table.setMinimumHeight(350)
         content_layout.addWidget(summary_table)
         
-        content_layout.addWidget(self._create_citation_panel(items_by_type))
+        content_layout.addWidget(
+            self._create_citation_panel(items_by_type),
+            1,
+        )
 
         progress_group = QGroupBox("Répartition E et O réalisés")
         progress_layout = QGridLayout(progress_group)
@@ -611,6 +634,6 @@ class HomeWidget(QWidget):
         bott_layout.addWidget(progress_group, 7)
         bott_layout.addWidget(pie_group, 3)
 
-        content_layout.addLayout(bott_layout)
+        content_layout.addLayout(bott_layout, 3)
 
         self.layout().addWidget(content_widget)

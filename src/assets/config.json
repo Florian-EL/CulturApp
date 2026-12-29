@@ -114,7 +114,8 @@
       "Citation",
       "Oeuvre",
       "Personnage",
-      "Artiste"
+      "Artiste",
+      "Type_oeuvre"
     ]
   },
   "initial_sort": {
